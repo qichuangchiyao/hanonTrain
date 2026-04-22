@@ -1,0 +1,52 @@
+# HanonTrainer Architecture
+
+## 1. 核心范围
+
+- 将 `scores/<id>/source.mid` 转换为 `scores/<id>/notes.json`
+- 基于 `notes.json` 的目标音组进行实时 MIDI 判定
+
+## 2. 运行项目
+
+- `HanonTrainer.App`: 命令入口与终端交互
+- `HanonTrainer.Core`: 曲谱读取/转换、判定引擎
+- `HanonTrainer.Midi`: MIDI 设备适配（midi-dot-net2）
+- `MidiTypeDump`: 独立工具（不进主链路）
+
+## 3. 数据契约
+
+运行时 `notes.json` 统一格式：
+
+```json
+{
+  "meta": {
+    "source": "hanon_no1.mid",
+    "type": "hanon_parallel_hands"
+  },
+  "hand_shapes": [
+    ["C3", "C4"],
+    ["D3", "D4"]
+  ]
+}
+```
+
+- `hand_shapes` 每项表示一个目标集合
+- 音名采用 Scientific Pitch Notation（`C4=60`, `A4=69`）
+- 不支持旧 `groups/index/notes/pitch` 契约
+
+## 4. 数据流
+
+```mermaid
+flowchart LR
+  sourceMid[source_mid] --> converter[MidiToNotesConverter]
+  converter --> notesJson[notes_json_meta_hand_shapes]
+  notesJson --> repo[ScoreRepository]
+  repo --> groups[PitchSetGroups]
+  groups --> engine[SessionEngineMatcher]
+  engine --> feedback[TerminalFeedback]
+```
+
+## 5. 判定语义
+
+- 100ms 输入窗口（从空集合首次变非空时启动）
+- 到点比较 `held-set` 与目标集合
+- 错误后冻结，后续按键使集合恢复匹配时自动解冻并前进

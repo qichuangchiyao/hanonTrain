@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="HanonTrainer.App/HanonTrainer.App.csproj" />
+  <Project Path="HanonTrainer.Core/HanonTrainer.Core.csproj" />
+  <Project Path="HanonTrainer.Midi/HanonTrainer.Midi.csproj" />
+  <Project Path="MidiTypeDump/MidiTypeDump.csproj" />
+</Solution>
