@@ -5,9 +5,6 @@ namespace HanonTrainer.Core;
 
 public sealed class MidiToNotesConverter
 {
-    private const int DeviceLowestPitch = 36; // C2
-    private const int OctaveSemitones = 12;
-
     public Score ConvertMidiToScore(string scoreId, string midiPath, string? title = null)
     {
         var midiFile = new MidiFile(midiPath, false);
@@ -33,19 +30,6 @@ public sealed class MidiToNotesConverter
 
         if (groups.Count == 0)
             throw new InvalidDataException($"未在 mid 中解析到有效音组：{midiPath}");
-
-        // If any note is below device range (C2), shift the full score up one octave.
-        var shouldTransposeUpOctave = groups
-            .SelectMany(g => g.Pitches)
-            .Any(p => p < DeviceLowestPitch);
-        if (shouldTransposeUpOctave)
-        {
-            Console.WriteLine(
-                $"[Transpose] Detected note below C2({DeviceLowestPitch}) in {Path.GetFileName(midiPath)}, transposed score by +{OctaveSemitones} semitones.");
-            foreach (var group in groups)
-                for (var i = 0; i < group.Pitches.Count; i++)
-                    group.Pitches[i] += OctaveSemitones;
-        }
 
         return new Score
         {

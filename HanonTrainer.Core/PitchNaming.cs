@@ -46,7 +46,7 @@ internal static class PitchNaming
         if (!int.TryParse(octaveText, out var octave))
             throw new InvalidDataException($"非法音名(八度): '{noteText}'");
 
-        var midi = (octave + 1) * 12 + semitone;
+        var midi = octave * 12 + semitone;
         if (midi < 0 || midi > 127)
             throw new InvalidDataException($"音名超出MIDI范围(0-127): '{noteText}'");
         return midi;
@@ -57,7 +57,7 @@ internal static class PitchNaming
         if (midi < 0 || midi > 127)
             throw new ArgumentOutOfRangeException(nameof(midi), "MIDI pitch must be between 0 and 127.");
 
-        var octave = midi / 12 - 1;
+        var octave = midi / 12;
         var semitone = midi % 12;
         return $"{SemitoneToSharpName[semitone]}{octave}";
     }
