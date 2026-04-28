@@ -2,8 +2,8 @@
 
 ## 1. 核心范围
 
-- 将 `scores/<id>/source.mid` 转换为 `scores/<id>/notes.json`
-- 基于 `notes.json` 的目标音组进行实时 MIDI 判定
+- 将 `scores/<id>.mid` 转换为 `scores/<id>.json`
+- 基于 `scores/<id>.json` 的目标音组进行实时 MIDI 判定
 
 ## 2. 运行项目
 
@@ -14,7 +14,7 @@
 
 ## 3. 数据契约
 
-运行时 `notes.json` 统一格式：
+运行时 `scores/<id>.json` 统一格式：
 
 ```json
 {
@@ -37,8 +37,8 @@
 
 ```mermaid
 flowchart LR
-  sourceMid[source_mid] --> converter[MidiToNotesConverter]
-  converter --> notesJson[notes_json_meta_hand_shapes]
+  sourceMid[scores_id_mid] --> converter[MidiToNotesConverter]
+  converter --> notesJson[scores_id_json_meta_hand_shapes]
   notesJson --> repo[ScoreRepository]
   repo --> groups[PitchSetGroups]
   groups --> engine[SessionEngineMatcher]

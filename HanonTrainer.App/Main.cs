@@ -24,7 +24,7 @@ var scores = repo.ListScores();
 if (scores.Count == 0)
 {
     Console.WriteLine($"未找到可用条目：{scoresRoot}");
-    Console.WriteLine("可运行 `--convert <id>` 将 scores/<id>/source.mid 转换为 notes.json。");
+    Console.WriteLine("可运行 `--convert <id>` 将 scores/<id>.mid 转换为 scores/<id>.json。");
     return;
 }
 
@@ -147,34 +147,32 @@ static bool TryRunConvert(string[] args)
         return false;
 
     var scoresRoot = ResolveScoresRoot();
-    var repo = new ScoreRepository(scoresRoot);
     var converter = new MidiToNotesConverter();
     if (args.Length >= 2)
     {
-        ConvertSingle(args[1], repo, converter);
+        ConvertSingle(args[1], scoresRoot, converter);
     }
     else
     {
         var converted = 0;
-        foreach (var dir in Directory.GetDirectories(scoresRoot))
+        foreach (var midPath in Directory.GetFiles(scoresRoot, "*.mid", SearchOption.TopDirectoryOnly))
         {
-            var id = Path.GetFileName(dir);
+            var id = Path.GetFileNameWithoutExtension(midPath);
             if (!string.IsNullOrWhiteSpace(id))
-                converted += ConvertSingle(id, repo, converter) ? 1 : 0;
+                converted += ConvertSingle(id, scoresRoot, converter) ? 1 : 0;
         }
-        Console.WriteLine($"转换完成，总计写入 {converted} 个 notes.json。");
+        Console.WriteLine($"转换完成，总计写入 {converted} 个 json 文件。");
     }
     return true;
 }
 
-static bool ConvertSingle(string scoreId, ScoreRepository repo, MidiToNotesConverter converter)
+static bool ConvertSingle(string scoreId, string scoresRoot, MidiToNotesConverter converter)
 {
-    var dir = repo.ResolveScoreDir(scoreId);
-    var sourcePath = ResolveSourceMidiPath(dir);
+    var sourcePath = ResolveSourceMidiPath(scoresRoot, scoreId);
     if (sourcePath is null)
         return false;
 
-    var outputPath = Path.Combine(dir, "notes.json");
+    var outputPath = Path.Combine(scoresRoot, $"{scoreId}.json");
     var score = converter.ConvertMidiToScore(scoreId, sourcePath);
     converter.SaveNotesJson(score, outputPath, Path.GetFileName(sourcePath));
     Console.WriteLine($"[Converted] {scoreId}: {sourcePath} -> {outputPath}");
@@ -194,11 +192,10 @@ static bool TryRunValidate(string[] args)
     var scoresRoot = ResolveScoresRoot();
     var repo = new ScoreRepository(scoresRoot);
     var converter = new MidiToNotesConverter();
-    var dir = repo.ResolveScoreDir(scoreId);
-    var sourcePath = ResolveSourceMidiPath(dir);
+    var sourcePath = ResolveSourceMidiPath(scoresRoot, scoreId);
     if (sourcePath is null)
     {
-        Console.WriteLine($"未找到可用 MIDI 文件：{dir}");
+        Console.WriteLine($"未找到可用 MIDI 文件：{Path.Combine(scoresRoot, $"{scoreId}.mid")}");
         return true;
     }
 
@@ -222,22 +219,29 @@ static bool TryRunValidate(string[] args)
     return true;
 }
 
-static string? ResolveSourceMidiPath(string scoreDir)
+static string? ResolveSourceMidiPath(string scoresRoot, string scoreId)
 {
-    var defaultPath = Path.Combine(scoreDir, "source.mid");
-    if (File.Exists(defaultPath))
-        return defaultPath;
+    // New layout: scores/<id>.mid
+    var flatPath = Path.Combine(scoresRoot, $"{scoreId}.mid");
+    if (File.Exists(flatPath))
+        return flatPath;
 
-    var midiFiles = Directory.Exists(scoreDir)
-        ? Directory.GetFiles(scoreDir, "*.mid", SearchOption.TopDirectoryOnly)
+    // Compatibility with legacy layout: scores/<id>/source.mid
+    var legacyDir = Path.Combine(scoresRoot, scoreId);
+    var legacySourcePath = Path.Combine(legacyDir, "source.mid");
+    if (File.Exists(legacySourcePath))
+        return legacySourcePath;
+
+    var legacyMidiFiles = Directory.Exists(legacyDir)
+        ? Directory.GetFiles(legacyDir, "*.mid", SearchOption.TopDirectoryOnly)
         : [];
-    if (midiFiles.Length == 1)
-        return midiFiles[0];
+    if (legacyMidiFiles.Length == 1)
+        return legacyMidiFiles[0];
 
-    if (midiFiles.Length > 1)
+    if (legacyMidiFiles.Length > 1)
     {
-        Console.WriteLine($"检测到多个 MIDI 文件，请保留 source.mid 或仅保留一个 .mid：{scoreDir}");
-        foreach (var file in midiFiles)
+        Console.WriteLine($"检测到多个 MIDI 文件，请保留 {scoreId}.mid 或仅保留一个 .mid：{scoresRoot}");
+        foreach (var file in legacyMidiFiles)
             Console.WriteLine($"  - {Path.GetFileName(file)}");
     }
 

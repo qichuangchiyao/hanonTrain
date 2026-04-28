@@ -4,7 +4,7 @@
 
 当前聚焦两个核心能力：
 
-1. 将 `source.mid` 转换为 `notes.json`
+1. 将 `scores/*.mid` 转换为同名 `scores/*.json`
 2. 基于 MIDI 输入进行实时正确性判定（错误冻结/纠正后恢复）
 
 ## 项目结构
@@ -13,7 +13,7 @@
 - `HanonTrainer.Core`：曲谱解析/转换、判定状态机与核心模型
 - `HanonTrainer.Midi`：MIDI 设备枚举、连接和事件适配
 - `MidiTypeDump`：独立诊断工具
-- `scores/`：本地曲谱目录
+- `scores/`：本地曲谱目录（资产平铺，使用同名 `.mid/.json`）
 
 ## 环境要求
 
@@ -35,7 +35,7 @@ dotnet build HanonTrain.slnx
 dotnet run --project HanonTrainer.App/HanonTrainer.App.csproj --selftest
 ```
 
-### 3) 转换曲谱（mid -> notes.json）
+### 3) 转换曲谱（mid -> 同名 json）
 
 ```bash
 dotnet run --project HanonTrainer.App/HanonTrainer.App.csproj --convert
@@ -48,7 +48,7 @@ dotnet run --project HanonTrainer.App/HanonTrainer.App.csproj --convert 001
 dotnet run --project HanonTrainer.App/HanonTrainer.App.csproj
 ```
 
-## notes.json 格式（仅支持此格式）
+## 曲谱 json 格式（仅支持此格式）
 
 ```json
 {

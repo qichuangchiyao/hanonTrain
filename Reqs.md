@@ -4,7 +4,7 @@
 
 系统只做两件事：
 
-1. `mid -> notes.json`
+1. `mid -> 同名 json`
 2. 实时 MIDI 输入正确性判定
 
 ## 2. 功能需求
@@ -12,8 +12,8 @@
 ### 2.1 转换命令
 
 - 支持 `--convert <scoreId>`（单条转换）
-- 支持 `--convert`（扫描并转换所有存在 `source.mid` 的条目）
-- 输出文件固定为 `scores/<id>/notes.json`
+- 支持 `--convert`（扫描并转换 `scores/` 顶层所有 `.mid` 文件）
+- 输出文件固定为 `scores/<id>.json`
 
 ### 2.2 实时判定
 
@@ -25,7 +25,7 @@
 
 ## 3. 数据格式（运行时唯一格式）
 
-`notes.json` 必须是以下结构：
+`<id>.json` 必须是以下结构：
 
 ```json
 {

@@ -61,7 +61,7 @@ public sealed class MidiToNotesConverter
         {
             Meta = new NotesJsonMeta
             {
-                Source = string.IsNullOrWhiteSpace(sourceFileName) ? "source.mid" : sourceFileName,
+                Source = string.IsNullOrWhiteSpace(sourceFileName) ? $"{score.Id}.mid" : sourceFileName,
                 Type = score.Title ?? "hanon_parallel_hands"
             },
             HandShapes = score.Groups.Select(g =>
