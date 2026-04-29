@@ -5,12 +5,11 @@ namespace HanonTrainer.App;
 
 public sealed class TerminalPresentation
 {
-    private const int KeyboardKeyCount = 61;
-    private const int KeyboardFirstPitch = 36;
+    private const int KeyboardKeyCount = 72;
+    private const int KeyboardFirstPitch = 12;
     private const int KeyboardRow = 5;
     private const int InputRow = 8;
     private readonly bool _showKeyboard;
-    private static readonly string[] PitchNamesSharps = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
     private static readonly HashSet<int> BlackKeySemitones = [1, 3, 6, 8, 10];
 
     public TerminalPresentation(bool showKeyboard = true)
@@ -56,11 +55,8 @@ public sealed class TerminalPresentation
     private static string FormatPitchSet(IEnumerable<int> pitches) =>
         string.Join("+", pitches.OrderBy(p => p).Select(PitchToText));
 
-    private static string PitchToText(int pitch)
-    {
-        var octave = pitch / 12 - 1;
-        return $"{PitchNamesSharps[pitch % 12]}{octave}({pitch})";
-    }
+    private static string PitchToText(int pitch) =>
+        $"{PitchNaming.ToScientificPitch(pitch)}({pitch})";
 
     private static void RenderKeyboard(SessionView view)
     {

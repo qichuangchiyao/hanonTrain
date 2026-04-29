@@ -44,6 +44,8 @@ public sealed class MidiDotNet2DeviceManager : IMidiDeviceManager
 
 public sealed class MidiEventStream : IMidiEventStream
 {
+    private const int DeviceInputTransposeSemitones = -24;
+
     private global::Midi.Devices.IInputDevice? _device;
     private readonly int _deviceIndex;
     private readonly string _deviceId;
@@ -70,19 +72,20 @@ public sealed class MidiEventStream : IMidiEventStream
     public event Action<DeviceDisconnected>? DeviceDisconnected;
     public event Action<DeviceReconnected>? DeviceReconnected;
 
+    private static int CalibrateDevicePitch(int pitch) => pitch + DeviceInputTransposeSemitones;
+
     private void OnNoteOn(global::Midi.Messages.NoteOnMessage msg)
     {
-        var pitch = (int)msg.Pitch;
+        var pitch = CalibrateDevicePitch((int)msg.Pitch);
         if (msg.Velocity == 0)
         {
-            // Some devices emit NoteOn(velocity=0) instead of NoteOff.
             NoteOff?.Invoke(new NoteOff(pitch));
             return;
         }
 
         NoteOn?.Invoke(new NoteOn(pitch));
     }
-    private void OnNoteOff(global::Midi.Messages.NoteOffMessage msg) => NoteOff?.Invoke(new NoteOff((int)msg.Pitch));
+    private void OnNoteOff(global::Midi.Messages.NoteOffMessage msg) => NoteOff?.Invoke(new NoteOff(CalibrateDevicePitch((int)msg.Pitch)));
 
     private void CheckPresence()
     {

@@ -5,6 +5,8 @@ namespace HanonTrainer.Core;
 
 public sealed class MidiToNotesConverter
 {
+    private const int JsonTransposeSemitones = -12;
+
     public Score ConvertMidiToScore(string scoreId, string midiPath, string? title = null)
     {
         var midiFile = new MidiFile(midiPath, false);
@@ -18,7 +20,11 @@ public sealed class MidiToNotesConverter
 
         foreach (var chord in groupedByTime)
         {
-            var pitches = chord.Select(c => c.NoteNumber).Distinct().OrderBy(x => x).ToList();
+            var pitches = chord
+                .Select(c => c.NoteNumber + JsonTransposeSemitones)
+                .Distinct()
+                .OrderBy(x => x)
+                .ToList();
             if (pitches.Count == 0)
                 continue;
 

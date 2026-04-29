@@ -1,6 +1,6 @@
 namespace HanonTrainer.Core;
 
-internal static class PitchNaming
+public static class PitchNaming
 {
     private static readonly Dictionary<string, int> NameToSemitone = new(StringComparer.OrdinalIgnoreCase)
     {
