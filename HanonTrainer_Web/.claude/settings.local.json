@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx vitest *)",
+      "Bash(node -e ' *)",
+      "Bash(npx tsc *)",
+      "Bash(node *)",
+      "Bash(curl -sk https://localhost:8443/)"
+    ]
+  }
+}

@@ -1,0 +1,358 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  /* Dark theme (default) */
+  --bg-primary: #1a1a2e;
+  --bg-secondary: #2a2a4a;
+  --bg-button: #2a2a4a;
+  --bg-button-hover: #3a3a5a;
+  --bg-button-active: #334;
+  --bg-error: #411;
+  --bg-key-white: #e8e8e8;
+  --bg-key-black: #333;
+  --text-primary: #ddd;
+  --text-secondary: #aaa;
+  --text-muted: #888;
+  --text-inverse: #fff;
+  --border: #444;
+  --border-key-white: #999;
+  --border-key-black: #111;
+  --color-timer: #fff;
+}
+
+:root[data-theme="light"] {
+  --bg-primary: #f0f0f5;
+  --bg-secondary: #e0e0e8;
+  --bg-button: #d8d8e0;
+  --bg-button-hover: #c8c8d4;
+  --bg-button-active: #c0d0f0;
+  --bg-error: #fdd;
+  --bg-key-white: #fff;
+  --bg-key-black: #222;
+  --text-primary: #222;
+  --text-secondary: #555;
+  --text-muted: #777;
+  --text-inverse: #111;
+  --border: #ccc;
+  --border-key-white: #bbb;
+  --border-key-black: #000;
+  --color-timer: #111;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: var(--bg-button);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--bg-button-hover);
+}
+
+/* Layout */
+.app-layout {
+  display: flex;
+  height: 100vh;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* ScoreList */
+.score-list {
+  min-width: 180px;
+  max-width: 220px;
+  padding: 16px;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  transition: min-width 0.2s, max-width 0.2s, padding 0.2s;
+}
+.score-list.collapsed {
+  min-width: 40px;
+  max-width: 40px;
+  padding: 8px;
+  overflow-y: hidden;
+}
+.score-toggle {
+  display: block;
+  width: 100%;
+  padding: 4px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  text-align: center;
+}
+.score-toggle:hover {
+  color: var(--text-primary);
+}
+.score-list h3 {
+  margin: 0 0 12px;
+}
+.score-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.score-list li {
+  margin-bottom: 4px;
+}
+.score-list button {
+  width: 100%;
+  padding: 8px 12px;
+  text-align: left;
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  border-radius: 4px;
+}
+.score-list button:hover {
+  background: var(--bg-button);
+}
+.score-list button.active {
+  background: var(--bg-button-active);
+  color: var(--text-primary);
+}
+
+/* PracticeView */
+.practice-view {
+  flex: 1;
+  padding: clamp(12px, 2vw, 32px);
+  overflow-y: auto;
+}
+.practice-view .status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.midi-indicator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.midi-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.practice-view .note-section {
+  margin-bottom: 12px;
+}
+.timer-display {
+  text-align: center;
+  margin-bottom: 24px;
+  padding: 16px 0;
+}
+.timer-current {
+  font-size: clamp(32px, 5vw, 72px);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-timer);
+  line-height: 1.1;
+}
+.timer-last {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.practice-view .note-label {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.practice-view .note-value {
+  font-size: clamp(18px, 2.5vw, 28px);
+  font-family: monospace;
+}
+.note-debug {
+  font-size: 11px;
+  color: #666;
+  font-family: monospace;
+  margin-top: 2px;
+}
+.practice-view .error-box {
+  margin-top: 16px;
+  padding: 12px;
+  background: var(--bg-error);
+  border-radius: 6px;
+}
+
+/* Utility text colors */
+.text-secondary {
+  color: var(--text-secondary);
+}
+.text-muted {
+  color: var(--text-muted);
+}
+
+/* Virtual Keyboard */
+.vkeyboard {
+  position: relative;
+  width: 100%;
+  height: clamp(60px, 8vh, 140px);
+  margin-top: 20px;
+  user-select: none;
+}
+.vk-white {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--bg-key-white);
+  border: 1px solid var(--border-key-white);
+  border-radius: 0 0 3px 3px;
+  box-sizing: border-box;
+}
+.vk-black {
+  position: absolute;
+  top: 0;
+  height: 60%;
+  background: var(--bg-key-black);
+  border: 1px solid var(--border-key-black);
+  border-radius: 0 0 3px 3px;
+  z-index: 1;
+}
+/* Highlight colors are semantic, not themed */
+.vk-expected {
+  background: #4af;
+}
+.vk-black.vk-expected {
+  background: #28c;
+}
+.vk-held-ok {
+  background: #4a4;
+}
+.vk-black.vk-held-ok {
+  background: #2a2;
+}
+.vk-held-err {
+  background: #e44;
+}
+.vk-black.vk-held-err {
+  background: #c22;
+}
+.vk-next {
+  box-shadow: inset 0 0 0 3px rgba(74, 170, 255, 0.6);
+}
+.vk-black.vk-next {
+  box-shadow: 0 0 0 3px rgba(74, 170, 255, 0.6);
+}
+
+/* Keyboard legend */
+.keyboard-legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.legend-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+.legend-swatch-next {
+  box-shadow: inset 0 0 0 3px rgba(74, 170, 255, 0.6);
+  background: transparent;
+}
+
+/* Theme toggle */
+.theme-toggle {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+.theme-toggle:hover {
+  background: var(--bg-button);
+}
+
+/* Center (loading / no-device) */
+.app-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  color: var(--text-secondary);
+}
+.app-center > div {
+  text-align: center;
+}
+.app-center h2 {
+  margin-bottom: 8px;
+}
+.app-center button {
+  width: 100%;
+  max-width: 400px;
+  padding: 12px 16px;
+  text-align: left;
+  margin-bottom: 8px;
+}
+
+/* Responsive: narrow screens (phones in landscape / small tablets) */
+@media (max-width: 600px) {
+  .app-layout {
+    flex-direction: column;
+  }
+  .score-list {
+    min-width: 0;
+    max-width: none;
+    padding: 8px 12px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    overflow-y: visible;
+  }
+  .score-list.collapsed {
+    min-width: 0;
+    max-width: none;
+    padding: 4px 8px;
+  }
+  .score-list h3 {
+    display: none;
+  }
+  .score-list ul {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .score-list li {
+    margin-bottom: 0;
+  }
+  .score-list button {
+    width: auto;
+    padding: 6px 10px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .practice-view {
+    padding: 12px;
+  }
+  .vkeyboard {
+    overflow-x: auto;
+  }
+}

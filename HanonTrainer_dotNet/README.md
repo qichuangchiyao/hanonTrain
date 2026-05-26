@@ -1,6 +1,6 @@
 # HanonTrainer
 
-一个基于 MIDI 输入的哈农练习反馈工具（Windows + .NET 10，C#）。
+两个基于 MIDI 输入的哈农练习反馈工具（Windows + .NET 10，C# / Chrome + React）。
 
 当前聚焦两个核心能力：
 
