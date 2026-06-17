@@ -58,8 +58,46 @@ HanonTrainer_Web/
 
 ```bash
 npm install
-npm run dev
+npm run dev      # 开发模式
+npm run build    # 生产构建 → dist/
 ```
+
+## Caddy 部署
+
+生产构建后使用 [Caddy](https://caddyserver.com/) 部署，支持 LAN 内 HTTPS 访问。
+
+### Caddyfile 示例
+
+将 `<project-root>` 替换为实际项目路径，`192.168.x.x` 替换为服务器 LAN IP：
+
+```
+https://localhost:8443, https://192.168.x.x:8443 {
+    tls internal
+    root * <project-root>\HanonTrainer_Web\dist
+    file_server {
+        index index.html
+    }
+    try_files {path} /index.html
+}
+```
+
+> `tls internal` 生成自签名证书，浏览器首次访问需信任该证书。
+> `try_files` 确保 SPA 路由回退到 `index.html`。
+
+启动 Caddy（Windows）：
+
+```powershell
+cd D:\ProgramFiles\caddy
+.\caddy.exe run
+```
+
+或作为后台服务：
+
+```powershell
+.\caddy.exe start
+```
+
+之后可通过 `https://<LAN-IP>:8443` 从局域网内其他设备（平板、手机）访问。
 
 ## 与原项目的关系
 

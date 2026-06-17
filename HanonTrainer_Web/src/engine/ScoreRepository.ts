@@ -24,26 +24,8 @@ function formatScoreTitle(id: string): string {
 }
 
 export async function listScores(): Promise<ScoreSummary[]> {
-  // We know the score IDs from the files we copied.
-  // In a real deployment you'd need a manifest or API endpoint.
-  // For now, try known IDs and collect those that exist.
-  const ids = ["hanon1", "hanon2", "hanon3", "hanon4", "hanon5", "hanon6"];
-
-  const results: ScoreSummary[] = [];
-  for (const id of ids) {
-    try {
-      await fetchJson<ScoreJson>(`${SCORES_BASE}/${id}.json`);
-      results.push({
-        id,
-        title: formatScoreTitle(id),
-      });
-    } catch {
-      // skip missing scores
-    }
-  }
-
-  results.sort((a, b) => a.id.localeCompare(b.id));
-  return results;
+  const ids = await fetchJson<string[]>(`${SCORES_BASE}/index.json`);
+  return ids.map((id) => ({ id, title: formatScoreTitle(id) }));
 }
 
 export async function loadScore(id: string): Promise<Score> {
